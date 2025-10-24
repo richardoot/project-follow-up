@@ -1,0 +1,16 @@
+{
+	"name": "@project-follow-up/shared",
+	"version": "1.0.0",
+	"description": "Shared utilities and types",
+	"private": true,
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"scripts": {
+		"dev": "echo 'Shared dev not yet configured'",
+		"build": "echo 'Shared build not yet configured'",
+		"test": "echo 'Shared tests not yet configured'"
+	},
+	"dependencies": {
+		"typescript": "^5.9.3"
+	}
+}

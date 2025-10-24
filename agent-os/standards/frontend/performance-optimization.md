@@ -3,184 +3,182 @@
 ## Core Web Vitals Optimization
 
 **Optimize Largest Contentful Paint (LCP) for fast loading.**  
-Implement strategies to achieve LCP under 2.5 seconds by optimizing critical resources and rendering paths.  
+Implement strategies to achieve LCP under 2.5 seconds by optimizing critical resources and rendering paths.
 
-*Why?* LCP directly impacts user experience and SEO rankings, with sub-2.5s loading being essential for user retention.
+_Why?_ LCP directly impacts user experience and SEO rankings, with sub-2.5s loading being essential for user retention.
 
 **Example:**
+
 ```vue
 <!-- ✅ Optimized image loading for LCP -->
 <template>
-  <div class="hero-section">
-    <!-- Priority hints for critical images -->
-    <img
-      :src="heroImage.src"
-      :alt="heroImage.alt"
-      :width="heroImage.width"
-      :height="heroImage.height"
-      fetchpriority="high"
-      decoding="async"
-      class="hero-image"
-      @load="onHeroImageLoad"
-    />
-    
-    <!-- Preload critical resources -->
-    <link
-      v-for="font in criticalFonts"
-      :key="font.url"
-      rel="preload"
-      :href="font.url"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-  </div>
+	<div class="hero-section">
+		<!-- Priority hints for critical images -->
+		<img
+			:src="heroImage.src"
+			:alt="heroImage.alt"
+			:width="heroImage.width"
+			:height="heroImage.height"
+			fetchpriority="high"
+			decoding="async"
+			class="hero-image"
+			@load="onHeroImageLoad"
+		/>
+
+		<!-- Preload critical resources -->
+		<link
+			v-for="font in criticalFonts"
+			:key="font.url"
+			rel="preload"
+			:href="font.url"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+	</div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 
 interface HeroImage {
-  src: string
-  alt: string
-  width: number
-  height: number
+	src: string
+	alt: string
+	width: number
+	height: number
 }
 
 const heroImage = ref<HeroImage>({
-  src: '/images/hero-optimized.webp',
-  alt: 'Hero banner showing our main product',
-  width: 1200,
-  height: 600
+	src: '/images/hero-optimized.webp',
+	alt: 'Hero banner showing our main product',
+	width: 1200,
+	height: 600,
 })
 
 const criticalFonts = [
-  { url: '/fonts/inter-variable.woff2' },
-  { url: '/fonts/inter-bold.woff2' }
+	{ url: '/fonts/inter-variable.woff2' },
+	{ url: '/fonts/inter-bold.woff2' },
 ]
 
 const onHeroImageLoad = () => {
-  // Mark LCP element as loaded for analytics
-  performance.mark('hero-image-loaded')
+	// Mark LCP element as loaded for analytics
+	performance.mark('hero-image-loaded')
 }
 
 // Preload critical resources
 onMounted(() => {
-  // Preload next route's critical resources
-  const router = useRouter()
-  router.prefetch('/products')
-  
-  // Preload critical API data
-  prefetchCriticalData()
+	// Preload next route's critical resources
+	const router = useRouter()
+	router.prefetch('/products')
+
+	// Preload critical API data
+	prefetchCriticalData()
 })
 
 const prefetchCriticalData = async () => {
-  try {
-    // Preload data that will be needed immediately
-    await Promise.all([
-      useFetch('/api/featured-products', { server: false }),
-      useFetch('/api/user-preferences', { server: false })
-    ])
-  } catch (error) {
-    console.warn('Prefetch failed:', error)
-  }
+	try {
+		// Preload data that will be needed immediately
+		await Promise.all([
+			useFetch('/api/featured-products', { server: false }),
+			useFetch('/api/user-preferences', { server: false }),
+		])
+	} catch (error) {
+		console.warn('Prefetch failed:', error)
+	}
 }
 </script>
 
 <style>
 /* Optimize CSS for LCP */
 .hero-image {
-  /* Prevent layout shift */
-  aspect-ratio: 2 / 1;
-  width: 100%;
-  height: auto;
-  
-  /* Optimize rendering */
-  content-visibility: auto;
-  contain: layout style paint;
-  
-  /* Critical CSS inlined */
-  display: block;
-  object-fit: cover;
+	/* Prevent layout shift */
+	aspect-ratio: 2 / 1;
+	width: 100%;
+	height: auto;
+
+	/* Optimize rendering */
+	content-visibility: auto;
+	contain: layout style paint;
+
+	/* Critical CSS inlined */
+	display: block;
+	object-fit: cover;
 }
 
 /* Font loading optimization */
 @font-face {
-  font-family: 'Inter Variable';
-  src: url('/fonts/inter-variable.woff2') format('woff2-variations');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
+	font-family: 'Inter Variable';
+	src: url('/fonts/inter-variable.woff2') format('woff2-variations');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
 }
 </style>
 ```
 
 **Minimize Cumulative Layout Shift (CLS) with stable layouts.**  
-Prevent layout shifts by reserving space for dynamic content and using stable loading patterns.  
+Prevent layout shifts by reserving space for dynamic content and using stable loading patterns.
 
-*Why?* CLS under 0.1 prevents user frustration from jumping content and improves usability scores.
+_Why?_ CLS under 0.1 prevents user frustration from jumping content and improves usability scores.
 
 **Example:**
+
 ```vue
 <template>
-  <div class="product-grid">
-    <!-- Fixed aspect ratio containers prevent layout shift -->
-    <div
-      v-for="product in products"
-      :key="product.id"
-      class="product-card"
-    >
-      <!-- Image with reserved space -->
-      <div class="image-container">
-        <img
-          v-if="product.image"
-          :src="product.image.src"
-          :alt="product.image.alt"
-          :width="product.image.width"
-          :height="product.image.height"
-          class="product-image"
-          loading="lazy"
-          decoding="async"
-        />
-        <div v-else class="image-placeholder">
-          <!-- Skeleton with exact dimensions -->
-        </div>
-      </div>
-      
-      <!-- Text content with consistent heights -->
-      <div class="product-info">
-        <h3 class="product-title" :class="{ skeleton: !product.title }">
-          {{ product.title || '' }}
-        </h3>
-        <p class="product-price" :class="{ skeleton: !product.price }">
-          {{ product.price ? formatPrice(product.price) : '' }}
-        </p>
-        
-        <!-- Button with fixed dimensions -->
-        <button 
-          class="add-to-cart-btn"
-          :disabled="!product.available"
-          @click="addToCart(product)"
-        >
-          Add to Cart
-        </button>
-      </div>
-    </div>
-  </div>
+	<div class="product-grid">
+		<!-- Fixed aspect ratio containers prevent layout shift -->
+		<div v-for="product in products" :key="product.id" class="product-card">
+			<!-- Image with reserved space -->
+			<div class="image-container">
+				<img
+					v-if="product.image"
+					:src="product.image.src"
+					:alt="product.image.alt"
+					:width="product.image.width"
+					:height="product.image.height"
+					class="product-image"
+					loading="lazy"
+					decoding="async"
+				/>
+				<div v-else class="image-placeholder">
+					<!-- Skeleton with exact dimensions -->
+				</div>
+			</div>
+
+			<!-- Text content with consistent heights -->
+			<div class="product-info">
+				<h3 class="product-title" :class="{ skeleton: !product.title }">
+					{{ product.title || '' }}
+				</h3>
+				<p class="product-price" :class="{ skeleton: !product.price }">
+					{{ product.price ? formatPrice(product.price) : '' }}
+				</p>
+
+				<!-- Button with fixed dimensions -->
+				<button
+					class="add-to-cart-btn"
+					:disabled="!product.available"
+					@click="addToCart(product)"
+				>
+					Add to Cart
+				</button>
+			</div>
+		</div>
+	</div>
 </template>
 
 <script setup lang="ts">
 interface Product {
-  id: string
-  title?: string
-  price?: number
-  image?: {
-    src: string
-    alt: string
-    width: number
-    height: number
-  }
-  available: boolean
+	id: string
+	title?: string
+	price?: number
+	image?: {
+		src: string
+		alt: string
+		width: number
+		height: number
+	}
+	available: boolean
 }
 
 const products = ref<Product[]>([])
@@ -189,146 +187,152 @@ const products = ref<Product[]>([])
 const { data: productsData, pending } = await useFetch('/api/products')
 
 watchEffect(() => {
-  if (productsData.value) {
-    // Add products gradually to prevent CLS
-    products.value = productsData.value
-  } else {
-    // Show skeleton items with exact same dimensions
-    products.value = Array(12).fill(null).map((_, index) => ({
-      id: `skeleton-${index}`,
-      available: false
-    }))
-  }
+	if (productsData.value) {
+		// Add products gradually to prevent CLS
+		products.value = productsData.value
+	} else {
+		// Show skeleton items with exact same dimensions
+		products.value = Array(12)
+			.fill(null)
+			.map((_, index) => ({
+				id: `skeleton-${index}`,
+				available: false,
+			}))
+	}
 })
 
 const formatPrice = (price: number) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD'
-  }).format(price)
+	return new Intl.NumberFormat('en-US', {
+		style: 'currency',
+		currency: 'USD',
+	}).format(price)
 }
 </script>
 
 <style>
 .product-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.5rem;
-  padding: 1rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 1.5rem;
+	padding: 1rem;
 }
 
 .product-card {
-  /* Fixed aspect ratio prevents layout shift */
-  display: flex;
-  flex-direction: column;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  overflow: hidden;
-  
-  /* Contain layout changes */
-  contain: layout style;
+	/* Fixed aspect ratio prevents layout shift */
+	display: flex;
+	flex-direction: column;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	overflow: hidden;
+
+	/* Contain layout changes */
+	contain: layout style;
 }
 
 .image-container {
-  /* Fixed aspect ratio container */
-  aspect-ratio: 4 / 3;
-  position: relative;
-  overflow: hidden;
-  background-color: #f3f4f6;
+	/* Fixed aspect ratio container */
+	aspect-ratio: 4 / 3;
+	position: relative;
+	overflow: hidden;
+	background-color: #f3f4f6;
 }
 
 .product-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  
-  /* Optimize rendering */
-  will-change: auto;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+
+	/* Optimize rendering */
+	will-change: auto;
 }
 
 .image-placeholder {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+	background-size: 200% 100%;
+	animation: shimmer 1.5s infinite;
 }
 
 .product-info {
-  padding: 1rem;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  
-  /* Minimum height prevents layout shift */
-  min-height: 120px;
+	padding: 1rem;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+
+	/* Minimum height prevents layout shift */
+	min-height: 120px;
 }
 
 .product-title {
-  /* Fixed height prevents text reflow issues */
-  height: 2.5rem;
-  line-height: 1.25rem;
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-  
-  /* Prevent text overflow layout shift */
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+	/* Fixed height prevents text reflow issues */
+	height: 2.5rem;
+	line-height: 1.25rem;
+	margin-bottom: 0.5rem;
+	font-weight: 600;
+
+	/* Prevent text overflow layout shift */
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
 }
 
 .product-price {
-  height: 1.5rem;
-  margin-bottom: 1rem;
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: #059669;
+	height: 1.5rem;
+	margin-bottom: 1rem;
+	font-size: 1.125rem;
+	font-weight: 700;
+	color: #059669;
 }
 
 .add-to-cart-btn {
-  /* Fixed button dimensions */
-  height: 2.5rem;
-  width: 100%;
-  margin-top: auto;
-  
-  background-color: #3b82f6;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s;
+	/* Fixed button dimensions */
+	height: 2.5rem;
+	width: 100%;
+	margin-top: auto;
+
+	background-color: #3b82f6;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.2s;
 }
 
 .add-to-cart-btn:hover:not(:disabled) {
-  background-color: #2563eb;
+	background-color: #2563eb;
 }
 
 .add-to-cart-btn:disabled {
-  background-color: #9ca3af;
-  cursor: not-allowed;
+	background-color: #9ca3af;
+	cursor: not-allowed;
 }
 
 /* Skeleton loading states */
 .skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  color: transparent;
+	background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+	background-size: 200% 100%;
+	animation: shimmer 1.5s infinite;
+	color: transparent;
 }
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+	0% {
+		background-position: -200% 0;
+	}
+	100% {
+		background-position: 200% 0;
+	}
 }
 
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-    background: #f0f0f0;
-  }
+	.skeleton {
+		animation: none;
+		background: #f0f0f0;
+	}
 }
 </style>
 ```
@@ -336,11 +340,12 @@ const formatPrice = (price: number) => {
 ## Bundle Optimization & Code Splitting
 
 **Implement strategic code splitting for optimal loading.**  
-Use route-level and component-level code splitting to minimize initial bundle size and improve loading performance.  
+Use route-level and component-level code splitting to minimize initial bundle size and improve loading performance.
 
-*Why?* Reduces initial bundle size by 60-80% and enables faster first page loads.
+_Why?_ Reduces initial bundle size by 60-80% and enables faster first page loads.
 
 **Example:**
+
 ```typescript
 // ✅ Advanced code splitting with Vite
 // vite.config.ts
@@ -358,13 +363,13 @@ export default defineConfig({
           'vue-vendor': ['vue', 'vue-router', 'pinia'],
           'ui-vendor': ['@headlessui/vue', '@heroicons/vue'],
           'utils-vendor': ['lodash-es', 'date-fns'],
-          
+
           // Feature-based chunks
           'admin': ['src/pages/admin/**'],
           'auth': ['src/pages/auth/**'],
           'dashboard': ['src/pages/dashboard/**']
         },
-        
+
         // Dynamic chunk naming
         chunkFileNames: (chunkInfo) => {
           const facadeModuleId = chunkInfo.facadeModuleId
@@ -380,7 +385,7 @@ export default defineConfig({
         }
       }
     },
-    
+
     // Enable advanced minification
     minify: 'terser',
     terserOptions: {
@@ -391,7 +396,7 @@ export default defineConfig({
       }
     }
   },
-  
+
   // Optimize dependencies
   optimizeDeps: {
     include: ['vue', 'vue-router', 'pinia'],
@@ -421,7 +426,7 @@ const routes = [
       }
     ]
   },
-  
+
   // Heavy admin section - separate chunk
   {
     path: '/admin',
@@ -454,7 +459,7 @@ export const router = createRouter({
     <template #default>
       <component :is="dynamicComponent" v-bind="componentProps" />
     </template>
-    
+
     <template #fallback>
       <div class="loading-container">
         <div class="spinner"></div>
@@ -480,12 +485,12 @@ const dynamicComponent = defineAsyncComponent({
     // Dynamic import based on component name
     return import(`@/components/${props.componentName}.vue`)
   },
-  
+
   // Loading component
   loadingComponent: {
     template: '<div class="component-loading">Loading...</div>'
   },
-  
+
   // Error component
   errorComponent: {
     template: `
@@ -495,10 +500,10 @@ const dynamicComponent = defineAsyncComponent({
       </div>
     `
   },
-  
+
   // Delay before showing loading component
   delay: 200,
-  
+
   // Timeout for loading
   timeout: 10000
 })
@@ -508,39 +513,39 @@ const dynamicComponent = defineAsyncComponent({
 // composables/useDynamicFeatures.ts
 export function useDynamicFeatures() {
   const loadedFeatures = new Set<string>()
-  
+
   const loadFeature = async (featureName: string) => {
     if (loadedFeatures.has(featureName)) {
       return
     }
-    
+
     try {
       switch (featureName) {
         case 'charts':
           const { Chart } = await import('chart.js/auto')
           window.Chart = Chart
           break
-          
+
         case 'richTextEditor':
           await import('@/components/RichTextEditor.vue')
           break
-          
+
         case 'analytics':
           await import('@/modules/analytics')
           break
-          
+
         default:
           console.warn(`Unknown feature: ${featureName}`)
           return
       }
-      
+
       loadedFeatures.add(featureName)
       console.log(`Feature loaded: ${featureName}`)
     } catch (error) {
       console.error(`Failed to load feature ${featureName}:`, error)
     }
   }
-  
+
   const preloadFeature = (featureName: string) => {
     // Use requestIdleCallback for non-critical preloading
     if ('requestIdleCallback' in window) {
@@ -549,7 +554,7 @@ export function useDynamicFeatures() {
       setTimeout(() => loadFeature(featureName), 1000)
     }
   }
-  
+
   return {
     loadFeature,
     preloadFeature,
@@ -559,18 +564,19 @@ export function useDynamicFeatures() {
 ```
 
 **Optimize assets and implement efficient caching.**  
-Configure asset optimization, compression, and intelligent caching strategies for maximum performance.  
+Configure asset optimization, compression, and intelligent caching strategies for maximum performance.
 
-*Why?* Reduces asset load times by 70-90% and improves repeat visit performance significantly.
+_Why?_ Reduces asset load times by 70-90% and improves repeat visit performance significantly.
 
 **Example:**
+
 ```typescript
 // ✅ Asset optimization configuration
 // vite.config.ts
 export default defineConfig({
   plugins: [
     vue(),
-    
+
     // Image optimization plugin
     {
       name: 'image-optimization',
@@ -585,18 +591,18 @@ export default defineConfig({
       }
     }
   ],
-  
+
   build: {
     // Asset optimization
     assetsInlineLimit: 4096, // Inline small assets
     cssCodeSplit: true,      // Split CSS by routes
-    
+
     rollupOptions: {
       output: {
         // Optimize asset file names for caching
         assetFileNames: (assetInfo) => {
           const extType = assetInfo.name.split('.').pop()
-          
+
           // Different directories for different asset types
           if (/\.(png|jpe?g|svg|gif|webp|avif)$/.test(assetInfo.name)) {
             return `images/[name]-[hash][extname]`
@@ -607,7 +613,7 @@ export default defineConfig({
           if (extType === 'css') {
             return `styles/[name]-[hash][extname]`
           }
-          
+
           return `assets/[name]-[hash][extname]`
         }
       }
@@ -641,7 +647,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
-  
+
   // Different strategies for different types of requests
   if (request.destination === 'image') {
     // Images: Cache first, network fallback
@@ -663,7 +669,7 @@ async function cacheFirst(request) {
   if (cachedResponse) {
     return cachedResponse
   }
-  
+
   try {
     const networkResponse = await fetch(request)
     if (networkResponse.ok) {
@@ -700,14 +706,14 @@ async function networkFirst(request) {
 async function staleWhileRevalidate(request) {
   const cache = await caches.open(CACHE_NAME)
   const cachedResponse = await cache.match(request)
-  
+
   const networkResponsePromise = fetch(request).then((networkResponse) => {
     if (networkResponse.ok) {
       cache.put(request, networkResponse.clone())
     }
     return networkResponse
   }).catch(() => cachedResponse)
-  
+
   return cachedResponse || networkResponsePromise
 }
 
@@ -726,7 +732,7 @@ async function staleWhileRevalidate(request) {
       :srcset="sources.webp"
       type="image/webp"
     />
-    
+
     <!-- Fallback image -->
     <img
       :src="fallbackSrc"
@@ -765,7 +771,7 @@ const props = withDefaults(defineProps<Props>(), {
 const sources = computed(() => {
   const baseSrc = props.src.replace(/\.[^.]+$/, '')
   const sizes = props.sizes || `${props.width}px`
-  
+
   return {
     avif: props.format === 'avif' ? `${baseSrc}.avif ${props.width}w` : null,
     webp: ['webp', 'avif'].includes(props.format) ? `${baseSrc}.webp ${props.width}w` : null
@@ -808,55 +814,56 @@ const onError = () => {
 ## Vue.js Specific Optimizations
 
 **Use Vue 3 performance features effectively.**  
-Leverage v-memo, Suspense, and KeepAlive for optimal component performance and user experience.  
+Leverage v-memo, Suspense, and KeepAlive for optimal component performance and user experience.
 
-*Why?* These Vue 3 features can improve rendering performance by 30-50% in the right scenarios.
+_Why?_ These Vue 3 features can improve rendering performance by 30-50% in the right scenarios.
 
 **Example:**
+
 ```vue
 <!-- ✅ v-memo for expensive list items -->
 <template>
-  <div class="dashboard">
-    <!-- Expensive chart component with v-memo -->
-    <div
-      v-for="chart in charts"
-      :key="chart.id"
-      v-memo="[chart.data, chart.config, chart.lastUpdate]"
-      class="chart-container"
-    >
-      <ExpensiveChart
-        :data="chart.data"
-        :config="chart.config"
-        :last-update="chart.lastUpdate"
-      />
-    </div>
-    
-    <!-- Large list with v-memo -->
-    <div class="user-list">
-      <div
-        v-for="user in users"
-        :key="user.id"
-        v-memo="[user.name, user.status, user.lastSeen]"
-        class="user-item"
-      >
-        <UserCard :user="user" />
-      </div>
-    </div>
-    
-    <!-- Suspense for async components -->
-    <Suspense>
-      <template #default>
-        <AsyncAnalytics :date-range="selectedDateRange" />
-      </template>
-      
-      <template #fallback>
-        <div class="analytics-skeleton">
-          <SkeletonChart />
-          <SkeletonTable />
-        </div>
-      </template>
-    </Suspense>
-  </div>
+	<div class="dashboard">
+		<!-- Expensive chart component with v-memo -->
+		<div
+			v-for="chart in charts"
+			:key="chart.id"
+			v-memo="[chart.data, chart.config, chart.lastUpdate]"
+			class="chart-container"
+		>
+			<ExpensiveChart
+				:data="chart.data"
+				:config="chart.config"
+				:last-update="chart.lastUpdate"
+			/>
+		</div>
+
+		<!-- Large list with v-memo -->
+		<div class="user-list">
+			<div
+				v-for="user in users"
+				:key="user.id"
+				v-memo="[user.name, user.status, user.lastSeen]"
+				class="user-item"
+			>
+				<UserCard :user="user" />
+			</div>
+		</div>
+
+		<!-- Suspense for async components -->
+		<Suspense>
+			<template #default>
+				<AsyncAnalytics :date-range="selectedDateRange" />
+			</template>
+
+			<template #fallback>
+				<div class="analytics-skeleton">
+					<SkeletonChart />
+					<SkeletonTable />
+				</div>
+			</template>
+		</Suspense>
+	</div>
 </template>
 
 <script setup lang="ts">
@@ -866,40 +873,40 @@ import { ref, computed, onMounted } from 'vue'
 const users = ref<User[]>([])
 const charts = ref<ChartData[]>([])
 const selectedDateRange = ref<DateRange>({
-  start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-  end: new Date()
+	start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+	end: new Date(),
 })
 
 // Only update when necessary
 const memoizedUsers = computed(() => {
-  return users.value.map(user => ({
-    id: user.id,
-    name: user.name,
-    status: user.status,
-    lastSeen: user.lastSeen
-  }))
+	return users.value.map((user) => ({
+		id: user.id,
+		name: user.name,
+		status: user.status,
+		lastSeen: user.lastSeen,
+	}))
 })
 
 // Lazy load heavy components
 const AsyncAnalytics = defineAsyncComponent({
-  loader: () => import('@/components/AnalyticsDashboard.vue'),
-  delay: 200,
-  timeout: 10000
+	loader: () => import('@/components/AnalyticsDashboard.vue'),
+	delay: 200,
+	timeout: 10000,
 })
 </script>
 
 <!-- ✅ KeepAlive for route caching -->
 <!-- App.vue -->
 <template>
-  <div id="app">
-    <RouterView v-slot="{ Component, route }">
-      <Transition name="page" mode="out-in">
-        <KeepAlive :include="cachedRoutes" :max="5">
-          <component :is="Component" :key="route.path" />
-        </KeepAlive>
-      </Transition>
-    </RouterView>
-  </div>
+	<div id="app">
+		<RouterView v-slot="{ Component, route }">
+			<Transition name="page" mode="out-in">
+				<KeepAlive :include="cachedRoutes" :max="5">
+					<component :is="Component" :key="route.path" />
+				</KeepAlive>
+			</Transition>
+		</RouterView>
+	</div>
 </template>
 
 <script setup lang="ts">
@@ -911,17 +918,17 @@ const cachedRoutes = ['Dashboard', 'UserList', 'Analytics']
 /* Smooth page transitions */
 .page-enter-active,
 .page-leave-active {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .page-enter-from {
-  opacity: 0;
-  transform: translateX(20px);
+	opacity: 0;
+	transform: translateX(20px);
 }
 
 .page-leave-to {
-  opacity: 0;
-  transform: translateX(-20px);
+	opacity: 0;
+	transform: translateX(-20px);
 }
 </style>
 
@@ -931,63 +938,63 @@ import { useVirtualizer } from '@tanstack/vue-virtual'
 
 // Virtual scrolling for large lists
 function useLargeList(items: Ref<any[]>) {
-  const containerRef = ref<HTMLElement>()
-  
-  const virtualizer = useVirtualizer({
-    count: () => items.value.length,
-    getScrollElement: () => containerRef.value,
-    estimateSize: () => 50,
-    overscan: 5
-  })
-  
-  const virtualItems = computed(() => virtualizer.value.getVirtualItems())
-  
-  return {
-    containerRef,
-    virtualItems,
-    totalSize: computed(() => virtualizer.value.getTotalSize())
-  }
+	const containerRef = ref<HTMLElement>()
+
+	const virtualizer = useVirtualizer({
+		count: () => items.value.length,
+		getScrollElement: () => containerRef.value,
+		estimateSize: () => 50,
+		overscan: 5,
+	})
+
+	const virtualItems = computed(() => virtualizer.value.getVirtualItems())
+
+	return {
+		containerRef,
+		virtualItems,
+		totalSize: computed(() => virtualizer.value.getTotalSize()),
+	}
 }
 
 // Performance monitoring composable
 function usePerformanceMonitoring() {
-  const metrics = ref({
-    renderTime: 0,
-    componentCount: 0,
-    memoryUsage: 0
-  })
-  
-  const measureRender = (name: string, fn: Function) => {
-    const start = performance.now()
-    const result = fn()
-    const end = performance.now()
-    
-    metrics.value.renderTime = end - start
-    console.log(`${name} render time: ${end - start}ms`)
-    
-    return result
-  }
-  
-  const trackMemoryUsage = () => {
-    if ('memory' in performance) {
-      metrics.value.memoryUsage = (performance as any).memory.usedJSHeapSize
-    }
-  }
-  
-  onMounted(() => {
-    // Track memory usage periodically
-    const interval = setInterval(trackMemoryUsage, 10000)
-    
-    onUnmounted(() => {
-      clearInterval(interval)
-    })
-  })
-  
-  return {
-    metrics: readonly(metrics),
-    measureRender,
-    trackMemoryUsage
-  }
+	const metrics = ref({
+		renderTime: 0,
+		componentCount: 0,
+		memoryUsage: 0,
+	})
+
+	const measureRender = (name: string, fn: Function) => {
+		const start = performance.now()
+		const result = fn()
+		const end = performance.now()
+
+		metrics.value.renderTime = end - start
+		console.log(`${name} render time: ${end - start}ms`)
+
+		return result
+	}
+
+	const trackMemoryUsage = () => {
+		if ('memory' in performance) {
+			metrics.value.memoryUsage = (performance as any).memory.usedJSHeapSize
+		}
+	}
+
+	onMounted(() => {
+		// Track memory usage periodically
+		const interval = setInterval(trackMemoryUsage, 10000)
+
+		onUnmounted(() => {
+			clearInterval(interval)
+		})
+	})
+
+	return {
+		metrics: readonly(metrics),
+		measureRender,
+		trackMemoryUsage,
+	}
 }
 
 // Usage in component
@@ -995,12 +1002,10 @@ const { metrics, measureRender } = usePerformanceMonitoring()
 const expensiveData = ref([])
 
 const processExpensiveData = () => {
-  return measureRender('expensive-calculation', () => {
-    // Expensive computation
-    return expensiveData.value.map(item => 
-      heavyTransformation(item)
-    )
-  })
+	return measureRender('expensive-calculation', () => {
+		// Expensive computation
+		return expensiveData.value.map((item) => heavyTransformation(item))
+	})
 }
 </script>
 ```
@@ -1008,32 +1013,33 @@ const processExpensiveData = () => {
 ## Runtime Performance Monitoring
 
 **Implement client-side performance monitoring.**  
-Track real user performance metrics and identify bottlenecks in production applications.  
+Track real user performance metrics and identify bottlenecks in production applications.
 
-*Why?* Provides insights into actual user experience and helps identify performance regressions early.
+_Why?_ Provides insights into actual user experience and helps identify performance regressions early.
 
 **Example:**
+
 ```typescript
 // ✅ Performance monitoring service
 // services/performanceMonitoring.ts
 export class PerformanceMonitoringService {
   private observer: PerformanceObserver | null = null
   private metrics: Map<string, number[]> = new Map()
-  
+
   constructor() {
     this.initializeObserver()
     this.trackVitals()
   }
-  
+
   private initializeObserver() {
     if (!('PerformanceObserver' in window)) return
-    
+
     this.observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         this.processPerformanceEntry(entry)
       }
     })
-    
+
     // Observe different types of performance entries
     try {
       this.observer.observe({ entryTypes: ['measure', 'navigation', 'resource', 'paint'] })
@@ -1041,7 +1047,7 @@ export class PerformanceMonitoringService {
       console.warn('Performance observer not supported:', error)
     }
   }
-  
+
   private processPerformanceEntry(entry: PerformanceEntry) {
     switch (entry.entryType) {
       case 'navigation':
@@ -1058,7 +1064,7 @@ export class PerformanceMonitoringService {
         break
     }
   }
-  
+
   private trackNavigationTiming(entry: PerformanceNavigationTiming) {
     const metrics = {
       dns: entry.domainLookupEnd - entry.domainLookupStart,
@@ -1068,11 +1074,11 @@ export class PerformanceMonitoringService {
       dom: entry.domContentLoadedEventEnd - entry.responseEnd,
       load: entry.loadEventEnd - entry.loadEventStart
     }
-    
+
     // Send to analytics
     this.sendMetrics('navigation', metrics)
   }
-  
+
   private trackPaintTiming(entry: PerformanceEntry) {
     if (entry.name === 'first-contentful-paint') {
       this.recordMetric('fcp', entry.startTime)
@@ -1081,108 +1087,108 @@ export class PerformanceMonitoringService {
       this.recordMetric('lcp', entry.startTime)
     }
   }
-  
+
   private trackResourceTiming(entry: PerformanceResourceTiming) {
     const duration = entry.responseEnd - entry.startTime
     const resourceType = this.getResourceType(entry.name)
-    
+
     this.recordMetric(`resource-${resourceType}`, duration)
-    
+
     // Track slow resources
     if (duration > 1000) {
       this.sendSlowResourceAlert(entry.name, duration)
     }
   }
-  
+
   public trackVitals() {
     // Core Web Vitals tracking
     this.trackLCP()
     this.trackFID()
     this.trackCLS()
   }
-  
+
   private trackLCP() {
     if (!('PerformanceObserver' in window)) return
-    
+
     const observer = new PerformanceObserver((list) => {
       const entries = list.getEntries()
       const lastEntry = entries[entries.length - 1]
-      
+
       this.recordMetric('lcp', lastEntry.startTime)
     })
-    
+
     observer.observe({ entryTypes: ['largest-contentful-paint'] })
   }
-  
+
   private trackFID() {
     if (!('PerformanceObserver' in window)) return
-    
+
     const observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         this.recordMetric('fid', (entry as any).processingStart - entry.startTime)
       }
     })
-    
+
     observer.observe({ entryTypes: ['first-input'] })
   }
-  
+
   private trackCLS() {
     if (!('PerformanceObserver' in window)) return
-    
+
     let clsValue = 0
-    
+
     const observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         if (!(entry as any).hadRecentInput) {
           clsValue += (entry as any).value
         }
       }
-      
+
       this.recordMetric('cls', clsValue)
     })
-    
+
     observer.observe({ entryTypes: ['layout-shift'] })
   }
-  
+
   public trackCustomMetric(name: string, value: number) {
     this.recordMetric(name, value)
     performance.mark(`custom-${name}`)
   }
-  
+
   public trackUserInteraction(action: string, element: string) {
     const start = performance.now()
-    
+
     return () => {
       const duration = performance.now() - start
       this.recordMetric(`interaction-${action}`, duration)
-      
+
       // Track slow interactions
       if (duration > 100) {
         this.sendSlowInteractionAlert(action, element, duration)
       }
     }
   }
-  
+
   private recordMetric(name: string, value: number) {
     if (!this.metrics.has(name)) {
       this.metrics.set(name, [])
     }
-    
+
     const values = this.metrics.get(name)!
     values.push(value)
-    
+
     // Keep only last 100 values
     if (values.length > 100) {
       values.shift()
     }
   }
-  
+
   public getMetricStats(name: string) {
     const values = this.metrics.get(name) || []
     if (values.length === 0) return null
-    
+
     const sorted = [...values].sort((a, b) => a - b)
-    
+
     return {
       count: values.length,
       min: sorted[0],
@@ -1192,7 +1198,7 @@ export class PerformanceMonitoringService {
       p95: sorted[Math.floor(sorted.length * 0.95)]
     }
   }
-  
+
   private sendMetrics(type: string, data: any) {
     // Send to your analytics service
     if (typeof window.gtag !== 'undefined') {
@@ -1202,7 +1208,7 @@ export class PerformanceMonitoringService {
       })
     }
   }
-  
+
   private getResourceType(url: string): string {
     if (url.match(/\.(css)$/)) return 'css'
     if (url.match(/\.(js)$/)) return 'javascript'
@@ -1216,22 +1222,22 @@ export class PerformanceMonitoringService {
 // composables/usePerformanceTracking.ts
 export function usePerformanceTracking() {
   const performanceService = new PerformanceMonitoringService()
-  
+
   const trackComponentRender = (componentName: string) => {
     const startTime = performance.now()
-    
+
     onMounted(() => {
       const renderTime = performance.now() - startTime
       performanceService.trackCustomMetric(`component-render-${componentName}`, renderTime)
     })
   }
-  
+
   const trackAsyncOperation = async <T>(
     name: string,
     operation: () => Promise<T>
   ): Promise<T> => {
     const start = performance.now()
-    
+
     try {
       const result = await operation()
       const duration = performance.now() - start
@@ -1243,11 +1249,11 @@ export function usePerformanceTracking() {
       throw error
     }
   }
-  
+
   const trackUserAction = (action: string, element: string) => {
     return performanceService.trackUserInteraction(action, element)
   }
-  
+
   return {
     trackComponentRender,
     trackAsyncOperation,
@@ -1266,10 +1272,10 @@ trackComponentRender('ProductList')
 
 const handleProductClick = (product: Product) => {
   const endTracking = trackUserAction('product-click', `product-${product.id}`)
-  
+
   // Perform action
   navigateToProduct(product.id)
-  
+
   // End tracking
   endTracking()
 }

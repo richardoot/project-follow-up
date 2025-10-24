@@ -57,6 +57,7 @@ git commit -m "perf(database): optimize user query with index"
 ### Trunk-based Development (Recommandé)
 
 **Quand l'utiliser :**
+
 - Équipes expérimentées (senior developers)
 - Projets nécessitant des itérations rapides
 - CI/CD avec déploiement continu
@@ -77,6 +78,7 @@ git push origin feature/user-auth
 ### Git Flow (Projets traditionnels)
 
 **Quand l'utiliser :**
+
 - Équipes nombreuses (>10 développeurs)
 - Releases planifiées et cycliques
 - Produits avec versions stables
@@ -102,21 +104,21 @@ git flow release finish 1.2.0
 ```json
 // package.json
 {
-  "devDependencies": {
-    "semantic-release": "^22.0.0",
-    "@semantic-release/changelog": "^6.0.0",
-    "@semantic-release/git": "^10.0.0"
-  },
-  "release": {
-    "branches": ["main"],
-    "plugins": [
-      "@semantic-release/commit-analyzer",
-      "@semantic-release/release-notes-generator",
-      "@semantic-release/changelog",
-      "@semantic-release/npm",
-      "@semantic-release/git"
-    ]
-  }
+	"devDependencies": {
+		"semantic-release": "^22.0.0",
+		"@semantic-release/changelog": "^6.0.0",
+		"@semantic-release/git": "^10.0.0"
+	},
+	"release": {
+		"branches": ["main"],
+		"plugins": [
+			"@semantic-release/commit-analyzer",
+			"@semantic-release/release-notes-generator",
+			"@semantic-release/changelog",
+			"@semantic-release/npm",
+			"@semantic-release/git"
+		]
+	}
 }
 ```
 
@@ -137,17 +139,17 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-      
+
       - run: npm ci
       - run: npm run build
       - run: npm test
-      
+
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -177,18 +179,14 @@ npx husky add .husky/commit-msg "npx commitlint --edit \$1"
 ```json
 // package.json
 {
-  "lint-staged": {
-    "src/**/*.{ts,tsx,js,jsx}": [
-      "eslint --fix --max-warnings 0",
-      "prettier --write"
-    ],
-    "src/**/*.{json,css,scss,md}": [
-      "prettier --write"
-    ],
-    "**/*.{ts,tsx}": [
-      "bash -c 'npm run type-check'"
-    ]
-  }
+	"lint-staged": {
+		"src/**/*.{ts,tsx,js,jsx}": [
+			"eslint --fix --max-warnings 0",
+			"prettier --write"
+		],
+		"src/**/*.{json,css,scss,md}": ["prettier --write"],
+		"**/*.{ts,tsx}": ["bash -c 'npm run type-check'"]
+	}
 }
 ```
 
@@ -218,26 +216,34 @@ npm run bundle:analyze
 ```javascript
 // commitlint.config.js
 export default {
-  extends: ['@commitlint/config-conventional'],
-  rules: {
-    'type-enum': [
-      2,
-      'always',
-      [
-        'build', 'chore', 'ci', 'docs', 'feat', 
-        'fix', 'perf', 'refactor', 'revert', 
-        'style', 'test'
-      ]
-    ],
-    'subject-case': [2, 'never', ['upper-case']],
-    'subject-max-length': [2, 'always', 72],
-    'body-max-line-length': [2, 'always', 100],
-    'scope-enum': [
-      2,
-      'always',
-      ['api', 'auth', 'database', 'ui', 'config', 'deps']
-    ]
-  }
+	extends: ['@commitlint/config-conventional'],
+	rules: {
+		'type-enum': [
+			2,
+			'always',
+			[
+				'build',
+				'chore',
+				'ci',
+				'docs',
+				'feat',
+				'fix',
+				'perf',
+				'refactor',
+				'revert',
+				'style',
+				'test',
+			],
+		],
+		'subject-case': [2, 'never', ['upper-case']],
+		'subject-max-length': [2, 'always', 72],
+		'body-max-line-length': [2, 'always', 100],
+		'scope-enum': [
+			2,
+			'always',
+			['api', 'auth', 'database', 'ui', 'config', 'deps'],
+		],
+	},
 }
 ```
 
@@ -255,11 +261,11 @@ echo '{"path": "@commitlint/cz-commitlint"}' > .czrc
 ```json
 // package.json
 {
-  "config": {
-    "commitizen": {
-      "path": "@commitlint/cz-commitlint"
-    }
-  }
+	"config": {
+		"commitizen": {
+			"path": "@commitlint/cz-commitlint"
+		}
+	}
 }
 ```
 
@@ -328,27 +334,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-      
+
       - run: npm ci
-      
+
       - name: Lint
         run: npm run lint
-      
+
       - name: Type Check
         run: npm run type-check
-      
+
       - name: Tests
         run: npm run test:coverage
-      
+
       - name: Build
         run: npm run build
-      
+
       - name: Conventional Commits
         if: github.event_name == 'pull_request'
         uses: wagoid/commitlint-github-action@v5
@@ -414,22 +420,22 @@ coverage/
 
 ```json
 {
-  "scripts": {
-    "prepare": "husky install",
-    "lint": "eslint src --ext .ts,.tsx --max-warnings 0",
-    "lint:fix": "eslint src --ext .ts,.tsx --fix",
-    "format": "prettier --write src",
-    "format:check": "prettier --check src",
-    "type-check": "tsc --noEmit",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "test:changed": "jest --onlyChanged",
-    "test:ci": "jest --ci --coverage --watchAll=false",
-    "build": "tsc && vite build",
-    "commit": "cz",
-    "release": "semantic-release"
-  }
+	"scripts": {
+		"prepare": "husky install",
+		"lint": "eslint src --ext .ts,.tsx --max-warnings 0",
+		"lint:fix": "eslint src --ext .ts,.tsx --fix",
+		"format": "prettier --write src",
+		"format:check": "prettier --check src",
+		"type-check": "tsc --noEmit",
+		"test": "jest",
+		"test:watch": "jest --watch",
+		"test:coverage": "jest --coverage",
+		"test:changed": "jest --onlyChanged",
+		"test:ci": "jest --ci --coverage --watchAll=false",
+		"build": "tsc && vite build",
+		"commit": "cz",
+		"release": "semantic-release"
+	}
 }
 ```
 

@@ -1,0 +1,18 @@
+{
+	"name": "@project-follow-up/backend",
+	"version": "1.0.0",
+	"description": "NestJS backend application",
+	"private": true,
+	"scripts": {
+		"dev": "echo 'Backend dev server not yet configured'",
+		"build": "echo 'Backend build not yet configured'",
+		"test": "echo 'Backend tests not yet configured'"
+	},
+	"dependencies": {
+		"@nestjs/common": "^11.1.6",
+		"@nestjs/core": "^11.1.6",
+		"@nestjs/platform-express": "^11.1.6",
+		"reflect-metadata": "^0.2.2",
+		"rxjs": "^7.8.2"
+	}
+}

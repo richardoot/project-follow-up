@@ -1,0 +1,56 @@
+{
+	"name": "project-follow-up-monorepo",
+	"version": "1.0.0",
+	"description": "Full-stack monorepo with Vue.js frontend and NestJS backend",
+	"private": true,
+	"workspaces": [
+		"frontend",
+		"backend",
+		"shared"
+	],
+	"scripts": {
+		"dev": "npm run dev --workspaces",
+		"build": "npm run build --workspaces",
+		"test": "npm run test --workspaces",
+		"lint": "eslint . --ext .ts,.vue,.js",
+		"lint:fix": "eslint . --ext .ts,.vue,.js --fix",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"type-check": "tsc --build",
+		"prepare": "husky install"
+	},
+	"devDependencies": {
+		"@typescript-eslint/eslint-plugin": "^6.21.0",
+		"@typescript-eslint/parser": "^6.21.0",
+		"@vue/eslint-config-typescript": "^12.0.0",
+		"eslint": "^8.57.0",
+		"eslint-config-prettier": "^9.1.0",
+		"eslint-plugin-vue": "^9.20.0",
+		"husky": "^8.0.3",
+		"lint-staged": "^15.5.2",
+		"prettier": "^3.2.5",
+		"typescript": "^5.4.5"
+	},
+	"lint-staged": {
+		"*.{ts,vue,js}": [
+			"eslint --fix",
+			"prettier --write"
+		],
+		"*.{json,md,yml,yaml}": [
+			"prettier --write"
+		]
+	},
+	"engines": {
+		"node": ">=18.0.0",
+		"npm": ">=9.0.0"
+	},
+	"keywords": [
+		"monorepo",
+		"vue",
+		"nestjs",
+		"typescript",
+		"npm-workspaces"
+	],
+	"author": "Development Team",
+	"license": "MIT"
+}

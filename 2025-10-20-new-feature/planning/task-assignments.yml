@@ -1,0 +1,16 @@
+task_assignments:
+  - task_group: 'Phase 1: Foundation Setup (F1-F5)'
+    assigned_subagent: 'api-engineer'
+    rationale: 'Configuration setup requires backend development skills for build tools, TypeScript, and monorepo management'
+
+  - task_group: 'Phase 2: Development Integration (D1-D4)'
+    assigned_subagent: 'ui-designer'
+    rationale: 'VS Code integration and developer experience optimization aligns with frontend tooling expertise'
+
+  - task_group: 'Phase 3: CI/CD Integration (C1-C3)'
+    assigned_subagent: 'api-engineer'
+    rationale: 'CI/CD pipeline configuration requires backend/DevOps skills for deployment and automation'
+
+  - task_group: 'Phase 4: Documentation & Finalization (DOC1-DOC3)'
+    assigned_subagent: 'testing-engineer'
+    rationale: "Documentation and validation testing aligns with testing engineer's verification and quality assurance skills"

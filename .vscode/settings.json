@@ -1,0 +1,35 @@
+{
+	"editor.formatOnSave": true,
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": true
+	},
+	"typescript.preferences.includePackageJsonAutoImports": "on",
+	"typescript.suggest.autoImports": true,
+	"eslint.workingDirectories": ["frontend", "backend", "shared"],
+	"files.associations": {
+		"*.vue": "vue"
+	},
+	"vetur.validation.template": false,
+	"vetur.validation.script": false,
+	"vetur.validation.style": false,
+	"typescript.updateImportsOnFileMove.enabled": "always",
+	"typescript.preferences.renameShorthandProperties": false,
+	"editor.tabSize": 2,
+	"editor.insertSpaces": false,
+	"editor.detectIndentation": false,
+	"prettier.useTabs": true,
+	"prettier.tabWidth": 2,
+	"search.exclude": {
+		"**/node_modules": true,
+		"**/dist": true,
+		"**/build": true,
+		"**/*.min.js": true,
+		"**/*.min.css": true
+	},
+	"files.exclude": {
+		"**/node_modules": true,
+		"**/dist": true,
+		"**/build": true
+	}
+}

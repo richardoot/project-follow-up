@@ -1,0 +1,290 @@
+name: Performance Monitoring
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: '18'
+  CACHE_DEPENDENCY_PATH: '**/package-lock.json'
+
+jobs:
+  build-performance:
+    name: Build Performance Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: ${{ env.CACHE_DEPENDENCY_PATH }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Measure build performance
+        id: performance
+        run: |
+          echo "## 📊 Build Performance Metrics" > performance_report.md
+          echo "" >> performance_report.md
+          echo "### Timestamp: $(date -u)" >> performance_report.md
+          echo "### Commit: ${{ github.sha }}" >> performance_report.md
+          echo "" >> performance_report.md
+
+          # Measure TypeScript compilation time
+          echo "### TypeScript Compilation" >> performance_report.md
+          echo "" >> performance_report.md
+
+          echo "Starting TypeScript compilation..."
+          start_time=$(date +%s)
+          npm run type-check -- --extendedDiagnostics 2>&1 | tee typescript_metrics.log
+          end_time=$(date +%s)
+          typescript_duration=$((end_time - start_time))
+
+          echo "- **Duration**: ${typescript_duration}s" >> performance_report.md
+          echo "- **Command**: \`npm run type-check --extendedDiagnostics\`" >> performance_report.md
+          echo "" >> performance_report.md
+
+          # Extract TypeScript metrics
+          if grep -q "Files:" typescript_metrics.log; then
+            echo "**TypeScript Diagnostics:**" >> performance_report.md
+            echo '```' >> performance_report.md
+            grep -E "(Files:|Programs:|Identifiers:|Symbols:|Types:|Memory used:|I/O Read time:|I/O Write time:|Parse time:|Bind time:|Check time:|Emit time:)" typescript_metrics.log >> performance_report.md
+            echo '```' >> performance_report.md
+            echo "" >> performance_report.md
+          fi
+
+          # Measure build time for each workspace
+          echo "### Workspace Build Performance" >> performance_report.md
+          echo "" >> performance_report.md
+
+          for workspace in frontend backend shared; do
+            if [ -d "$workspace" ]; then
+              echo "Building $workspace..."
+              workspace_start=$(date +%s)
+              npm run build --workspace=$workspace 2>&1 | tee "${workspace}_build.log" || echo "Build failed for $workspace"
+              workspace_end=$(date +%s)
+              workspace_duration=$((workspace_end - workspace_start))
+              
+              echo "#### $workspace" >> performance_report.md
+              echo "- **Duration**: ${workspace_duration}s" >> performance_report.md
+              echo "- **Status**: $([ $? -eq 0 ] && echo "✅ Success" || echo "❌ Failed")" >> performance_report.md
+              echo "" >> performance_report.md
+            fi
+          done
+
+          # Measure total build time
+          echo "### Total Build Performance" >> performance_report.md
+          echo "" >> performance_report.md
+
+          total_start=$(date +%s)
+          npm run build 2>&1 | tee total_build.log
+          total_end=$(date +%s)
+          total_duration=$((total_end - total_start))
+
+          echo "- **Total Build Duration**: ${total_duration}s" >> performance_report.md
+          echo "- **TypeScript Duration**: ${typescript_duration}s" >> performance_report.md
+          echo "- **Build Efficiency**: $(( (typescript_duration * 100) / total_duration ))% TypeScript" >> performance_report.md
+          echo "" >> performance_report.md
+
+          # Store metrics for comparison
+          echo "typescript_duration=${typescript_duration}" >> $GITHUB_OUTPUT
+          echo "total_duration=${total_duration}" >> $GITHUB_OUTPUT
+
+      - name: Analyze package sizes
+        run: |
+          echo "### 📦 Package Size Analysis" >> performance_report.md
+          echo "" >> performance_report.md
+
+          # Analyze node_modules size
+          if [ -d "node_modules" ]; then
+            node_modules_size=$(du -sh node_modules | cut -f1)
+            echo "- **node_modules size**: $node_modules_size" >> performance_report.md
+          fi
+
+          # Analyze build output sizes
+          echo "" >> performance_report.md
+          echo "**Build Output Sizes:**" >> performance_report.md
+          echo "" >> performance_report.md
+
+          for workspace in frontend backend shared; do
+            if [ -d "$workspace/dist" ]; then
+              dist_size=$(du -sh "$workspace/dist" | cut -f1)
+              echo "- **$workspace/dist**: $dist_size" >> performance_report.md
+            fi
+          done
+
+      - name: Cache performance analysis
+        run: |
+          echo "" >> performance_report.md
+          echo "### 🗄️ Cache Performance" >> performance_report.md
+          echo "" >> performance_report.md
+
+          # Check for TypeScript build info files
+          tsbuildinfo_files=$(find . -name "tsconfig.tsbuildinfo" -type f | wc -l)
+          echo "- **TypeScript build info files**: $tsbuildinfo_files" >> performance_report.md
+
+          if [ $tsbuildinfo_files -gt 0 ]; then
+            echo "- **Incremental compilation**: ✅ Enabled" >> performance_report.md
+            echo "" >> performance_report.md
+            echo "**Build info files found:**" >> performance_report.md
+            echo '```' >> performance_report.md
+            find . -name "tsconfig.tsbuildinfo" -type f -exec ls -lh {} \; >> performance_report.md
+            echo '```' >> performance_report.md
+          else
+            echo "- **Incremental compilation**: ❌ Not detected" >> performance_report.md
+          fi
+
+      - name: Generate performance summary
+        run: |
+          echo "" >> performance_report.md
+          echo "### 📈 Performance Summary" >> performance_report.md
+          echo "" >> performance_report.md
+
+          typescript_duration="${{ steps.performance.outputs.typescript_duration }}"
+          total_duration="${{ steps.performance.outputs.total_duration }}"
+
+          # Performance indicators
+          if [ "$typescript_duration" -lt 30 ]; then
+            echo "- **TypeScript Performance**: 🟢 Excellent (<30s)" >> performance_report.md
+          elif [ "$typescript_duration" -lt 60 ]; then
+            echo "- **TypeScript Performance**: 🟡 Good (<60s)" >> performance_report.md
+          else
+            echo "- **TypeScript Performance**: 🔴 Needs Optimization (>60s)" >> performance_report.md
+          fi
+
+          if [ "$total_duration" -lt 120 ]; then
+            echo "- **Total Build Performance**: 🟢 Excellent (<2min)" >> performance_report.md
+          elif [ "$total_duration" -lt 300 ]; then
+            echo "- **Total Build Performance**: 🟡 Good (<5min)" >> performance_report.md
+          else
+            echo "- **Total Build Performance**: 🔴 Needs Optimization (>5min)" >> performance_report.md
+          fi
+
+          echo "" >> performance_report.md
+          echo "### 🎯 Optimization Recommendations" >> performance_report.md
+          echo "" >> performance_report.md
+
+          if [ "$typescript_duration" -gt 60 ]; then
+            echo "- Consider optimizing TypeScript project references" >> performance_report.md
+            echo "- Review TypeScript compiler options for performance" >> performance_report.md
+            echo "- Analyze large type dependencies" >> performance_report.md
+          fi
+
+          if [ "$total_duration" -gt 300 ]; then
+            echo "- Consider implementing build parallelization" >> performance_report.md
+            echo "- Review workspace dependencies for circular references" >> performance_report.md
+            echo "- Optimize bundle sizes and tree shaking" >> performance_report.md
+          fi
+
+          echo "" >> performance_report.md
+          echo "---" >> performance_report.md
+          echo "*Generated by performance-monitoring workflow on $(date -u)*" >> performance_report.md
+
+      - name: Upload performance report
+        uses: actions/upload-artifact@v3
+        with:
+          name: performance-report-${{ github.run_id }}
+          path: |
+            performance_report.md
+            typescript_metrics.log
+            *_build.log
+          retention-days: 30
+
+      - name: Comment performance results on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const performanceReport = fs.readFileSync('performance_report.md', 'utf8');
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: performanceReport
+            });
+
+  dependency-analysis:
+    name: Dependency Performance Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Analyze dependency performance
+        run: |
+          echo "## 📦 Dependency Performance Analysis" > dependency_analysis.md
+          echo "" >> dependency_analysis.md
+          echo "### Installation Performance" >> dependency_analysis.md
+          echo "" >> dependency_analysis.md
+
+          # Time npm install
+          start_time=$(date +%s)
+          npm ci --timing > install_timing.log 2>&1
+          end_time=$(date +%s)
+          install_duration=$((end_time - start_time))
+
+          echo "- **npm ci duration**: ${install_duration}s" >> dependency_analysis.md
+          echo "" >> dependency_analysis.md
+
+          # Analyze package count
+          total_packages=$(npm list --all --depth=0 2>/dev/null | grep -c "├\|└" || echo "0")
+          dev_packages=$(npm list --dev --depth=0 2>/dev/null | grep -c "├\|└" || echo "0")
+          prod_packages=$(npm list --prod --depth=0 2>/dev/null | grep -c "├\|└" || echo "0")
+
+          echo "### Package Statistics" >> dependency_analysis.md
+          echo "" >> dependency_analysis.md
+          echo "- **Total packages**: $total_packages" >> dependency_analysis.md
+          echo "- **Production packages**: $prod_packages" >> dependency_analysis.md
+          echo "- **Development packages**: $dev_packages" >> dependency_analysis.md
+          echo "" >> dependency_analysis.md
+
+          # Check for potential issues
+          echo "### Dependency Health" >> dependency_analysis.md
+          echo "" >> dependency_analysis.md
+
+          # Check for outdated packages
+          npm outdated --json > outdated.json 2>/dev/null || echo "{}" > outdated.json
+          outdated_count=$(cat outdated.json | jq 'length' 2>/dev/null || echo "0")
+          echo "- **Outdated packages**: $outdated_count" >> dependency_analysis.md
+
+          # Security audit
+          npm audit --json > audit.json 2>/dev/null || echo '{"vulnerabilities": {}}' > audit.json
+          vulnerabilities=$(cat audit.json | jq '.metadata.vulnerabilities.total' 2>/dev/null || echo "0")
+          echo "- **Security vulnerabilities**: $vulnerabilities" >> dependency_analysis.md
+
+      - name: Upload dependency analysis
+        uses: actions/upload-artifact@v3
+        with:
+          name: dependency-analysis-${{ github.run_id }}
+          path: |
+            dependency_analysis.md
+            install_timing.log
+            outdated.json
+            audit.json
+          retention-days: 30
