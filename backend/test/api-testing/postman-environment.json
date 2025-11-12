@@ -1,0 +1,39 @@
+{
+  "id": "project-follow-up-environment",
+  "name": "Project Follow-up Backend Environment",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "default",
+      "description": "Base URL for the backend API"
+    },
+    {
+      "key": "currentUserId",
+      "value": "",
+      "type": "any",
+      "description": "ID of the currently selected user for testing"
+    },
+    {
+      "key": "lastCreatedUserId",
+      "value": "",
+      "type": "any",
+      "description": "ID of the last created user"
+    },
+    {
+      "key": "testEmail",
+      "value": "test@example.com",
+      "type": "default",
+      "description": "Test email for user creation"
+    },
+    {
+      "key": "testName",
+      "value": "Test User",
+      "type": "default",
+      "description": "Test name for user creation"
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2025-11-06T10:00:00.000Z",
+  "_postman_exported_using": "Postman/10.0.0"
+}

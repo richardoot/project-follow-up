@@ -1,0 +1,12 @@
+task_assignments:
+  - task_group: 'Phase 1: Foundation Setup'
+    assigned_subagent: 'api-engineer'
+
+  - task_group: 'Phase 2: Core API Features'
+    assigned_subagent: 'api-engineer'
+
+  - task_group: 'Phase 3: Development Tools & Testing'
+    assigned_subagent: 'testing-engineer'
+
+  - task_group: 'Phase 4: Quality Assurance & Polish'
+    assigned_subagent: 'api-engineer'

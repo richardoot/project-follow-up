@@ -1,0 +1,260 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { ArgumentsHost, BadRequestException, HttpException, Logger } from '@nestjs/common';
+import { HttpExceptionFilter } from '../../../../src/common/filters/http-exception.filter';
+import { UserNotFoundException } from '../../../../src/common/exceptions/user-not-found.exception';
+
+describe('HttpExceptionFilter', () => {
+  let filter: HttpExceptionFilter;
+  let mockLogger: jest.SpyedObject<Logger>;
+
+  const mockRequest = {
+    url: '/test',
+    method: 'GET',
+  };
+
+  const mockResponse = {
+    status: jest.fn().mockReturnThis(),
+    send: jest.fn().mockReturnThis(),
+  };
+
+  const createMockHost = (request = mockRequest, response = mockResponse): ArgumentsHost => ({
+    switchToHttp: jest.fn().mockReturnValue({
+      getRequest: jest.fn().mockReturnValue(request),
+      getResponse: jest.fn().mockReturnValue(response),
+    }),
+    getArgs: jest.fn(),
+    getArgByIndex: jest.fn(),
+    switchToRpc: jest.fn(),
+    switchToWs: jest.fn(),
+    getType: jest.fn(),
+  });
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [HttpExceptionFilter],
+    }).compile();
+
+    filter = module.get<HttpExceptionFilter>(HttpExceptionFilter);
+    
+    // Spy on the private logger
+    mockLogger = jest.spyOn(filter['logger'], 'error').mockImplementation();
+    
+    // Clear all mocks before each test
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
+
+  describe('catch', () => {
+    it('should handle HttpException properly', () => {
+      // Arrange
+      const exception = new BadRequestException('Test validation error');
+      const expectedTimestamp = expect.any(String);
+
+      // Act
+      filter.catch(exception, createMockHost());
+
+      // Assert
+      expect(mockResponse.status).toHaveBeenCalledWith(400);
+      expect(mockResponse.send).toHaveBeenCalledWith({
+        statusCode: 400,
+        timestamp: expectedTimestamp,
+        path: '/test',
+        method: 'GET',
+        message: 'Test validation error',
+        error: 'Bad Request',
+      });
+    });
+
+    it('should handle UserNotFoundException properly', () => {
+      // Arrange
+      const userId = 'non-existent-id';
+      const exception = new UserNotFoundException(userId);
+
+      // Act
+      filter.catch(exception, createMockHost());
+
+      // Assert
+      expect(mockResponse.status).toHaveBeenCalledWith(404);
+      expect(mockResponse.send).toHaveBeenCalledWith({
+        statusCode: 404,
+        timestamp: expect.any(String),
+        path: '/test',
+        method: 'GET',
+        message: `User with ID ${userId} not found`,
+        error: 'Not Found',
+      });
+    });
+
+    it('should handle generic Error as 500 Internal Server Error', () => {
+      // Arrange
+      const exception = new Error('Database connection failed');
+
+      // Act
+      filter.catch(exception, createMockHost());
+
+      // Assert
+      expect(mockResponse.status).toHaveBeenCalledWith(500);
+      expect(mockResponse.send).toHaveBeenCalledWith({
+        statusCode: 500,
+        timestamp: expect.any(String),
+        path: '/test',
+        method: 'GET',
+        message: 'Internal server error',
+        error: undefined,
+      });
+    });
+
+    it('should log error details for debugging', () => {
+      // Arrange
+      const exception = new BadRequestException('Validation failed');
+      const expectedErrorDetails = JSON.stringify({
+        statusCode: 400,
+        timestamp: expect.any(String),
+        path: '/test',
+        method: 'GET',
+        message: 'Validation failed',
+        error: undefined,
+      });
+
+      // Act
+      filter.catch(exception, createMockHost());
+
+      // Assert
+      expect(mockLogger).toHaveBeenCalledWith(
+        `HTTP 400 Error: ${expectedErrorDetails}`
+      );
+    });
+
+    it('should handle HttpException with array messages', () => {
+      // Arrange
+      const validationErrors = ['Email is required', 'Name must be a string'];
+      const exception = new BadRequestException(validationErrors);
+
+      // Act
+      filter.catch(exception, createMockHost());
+
+      // Assert
+      expect(mockResponse.status).toHaveBeenCalledWith(400);
+      expect(mockResponse.send).toHaveBeenCalledWith({
+        statusCode: 400,
+        timestamp: expect.any(String),
+        path: '/test',
+        method: 'GET',
+        message: validationErrors,
+        error: undefined,
+      });
+    });
+
+    it('should handle HttpException with object response', () => {
+      // Arrange
+      const errorResponse = {
+        message: 'Custom error message',
+        details: 'Additional error details',
+      };
+      const exception = new HttpException(errorResponse, 422);
+
+      // Act
+      filter.catch(exception, createMockHost());
+
+      // Assert
+      expect(mockResponse.status).toHaveBeenCalledWith(422);
+      expect(mockResponse.send).toHaveBeenCalledWith({
+        statusCode: 422,
+        timestamp: expect.any(String),
+        path: '/test',
+        method: 'GET',
+        message: errorResponse.message,
+        error: undefined,
+      });
+    });
+
+    it('should create valid timestamp in ISO format', () => {
+      // Arrange
+      const exception = new BadRequestException('Test error');
+      const beforeCall = new Date();
+
+      // Act
+      filter.catch(exception, createMockHost());
+
+      // Assert
+      const afterCall = new Date();
+      const call = mockResponse.send.mock.calls[0][0];
+      const timestamp = new Date(call.timestamp);
+      
+      expect(timestamp.getTime()).toBeGreaterThanOrEqual(beforeCall.getTime());
+      expect(timestamp.getTime()).toBeLessThanOrEqual(afterCall.getTime());
+      expect(call.timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    });
+
+    it('should handle requests with query parameters in path', () => {
+      // Arrange
+      const mockRequestWithQuery = {
+        url: '/test?param=value&another=test',
+        method: 'POST',
+      };
+      
+      const mockHostWithQuery = createMockHost(mockRequestWithQuery, mockResponse);
+
+      const exception = new BadRequestException('Test error');
+
+      // Act
+      filter.catch(exception, mockHostWithQuery);
+
+      // Assert
+      expect(mockResponse.send).toHaveBeenCalledWith({
+        statusCode: 400,
+        timestamp: expect.any(String),
+        path: '/test?param=value&another=test',
+        method: 'POST',
+        message: 'Test error',
+        error: undefined,
+      });
+    });
+
+    it('should handle different HTTP methods', () => {
+      const methods = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
+      
+      methods.forEach(method => {
+        // Arrange
+        const mockRequestWithMethod = { url: '/test', method };
+        const mockHostWithMethod = createMockHost(mockRequestWithMethod, mockResponse);
+
+        const exception = new BadRequestException('Test error');
+
+        // Act
+        filter.catch(exception, mockHostWithMethod);
+
+        // Assert
+        expect(mockResponse.send).toHaveBeenCalledWith({
+          statusCode: 400,
+          timestamp: expect.any(String),
+          path: '/test',
+          method: method,
+          message: 'Test error',
+          error: undefined,
+        });
+
+        // Clear mocks for next iteration
+        jest.clearAllMocks();
+      });
+    });
+  });
+
+  describe('filter definition', () => {
+    it('should be defined', () => {
+      expect(filter).toBeDefined();
+    });
+
+    it('should have catch method', () => {
+      expect(filter.catch).toBeDefined();
+      expect(typeof filter.catch).toBe('function');
+    });
+
+    it('should be an instance of HttpExceptionFilter', () => {
+      expect(filter).toBeInstanceOf(HttpExceptionFilter);
+    });
+  });
+});

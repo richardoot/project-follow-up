@@ -1,0 +1,25 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "collectCoverageFrom": [
+    "../src/**/*.(t|j)s",
+    "!../src/**/*.spec.ts",
+    "!../src/**/*.interface.ts",
+    "!../src/main.ts",
+    "!../src/**/*.module.ts"
+  ],
+  "coverageDirectory": "../coverage-e2e",
+  "setupFilesAfterEnv": ["<rootDir>/e2e-setup.ts"],
+  "testTimeout": 60000,
+  "maxWorkers": 1,
+  "detectOpenHandles": true,
+  "forceExit": true,
+  "verbose": true,
+  "clearMocks": true,
+  "testPathIgnorePatterns": ["/node_modules/", "/dist/", "/coverage/"]
+}

@@ -1,0 +1,9 @@
+task_assignments:
+  - task_group: 'Phase 1: Critical Development Workflow Fixes'
+    assigned_subagent: 'api-engineer'
+
+  - task_group: 'Phase 2: Docker Infrastructure Implementation'
+    assigned_subagent: 'api-engineer'
+
+  - task_group: 'Phase 3: Testing, Documentation & Deployment Validation'
+    assigned_subagent: 'testing-engineer'

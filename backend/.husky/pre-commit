@@ -1,0 +1,118 @@
+#!/usr/bin/env sh
+
+# Enhanced Husky Pre-commit Hook with Comprehensive PATH Configuration
+# This script provides robust fallback mechanisms for lint-staged execution
+# across different development environments and package managers
+
+# Comprehensive PATH setup for different package managers and environments
+export PATH="$PATH:./node_modules/.bin"
+
+# Add pnpm and npm root paths if available
+if command -v pnpm >/dev/null 2>&1; then
+  PNPM_ROOT=$(pnpm root 2>/dev/null || echo "")
+  if [ -n "$PNPM_ROOT" ]; then
+    export PATH="$PATH:$PNPM_ROOT/.bin"
+  fi
+fi
+
+if command -v npm >/dev/null 2>&1; then
+  NPM_ROOT=$(npm root 2>/dev/null || echo "")
+  if [ -n "$NPM_ROOT" ]; then
+    export PATH="$PATH:$NPM_ROOT/.bin"
+  fi
+fi
+
+# Add common binary locations for different environments
+export PATH="$PATH:/usr/local/bin:/opt/homebrew/bin"
+
+# Verify we're in the correct project directory
+if [ ! -f "package.json" ]; then
+  echo "❌ Error: package.json not found. Are you in the project root?"
+  exit 1
+fi
+
+# Enhanced lint-staged execution with comprehensive fallbacks
+echo "🔍 Running lint-staged pre-commit validation..."
+
+# Method 1: Native pnpm execution (preferred for pnpm projects)
+if command -v pnpm >/dev/null 2>&1; then
+  echo "📦 Using pnpm exec lint-staged..."
+  pnpm exec lint-staged
+  exit_code=$?
+  
+  if [ $exit_code -eq 0 ]; then
+    echo "✅ Pre-commit validation passed"
+    exit 0
+  else
+    echo "⚠️ Pre-commit validation failed with pnpm exec (exit code: $exit_code)"
+    # Continue to fallback methods instead of exiting
+  fi
+fi
+
+# Method 2: NPX fallback (cross-compatible)
+if command -v npx >/dev/null 2>&1; then
+  echo "🔄 Fallback: Using npx lint-staged..."
+  npx --no-install lint-staged
+  exit_code=$?
+  
+  if [ $exit_code -eq 0 ]; then
+    echo "✅ Pre-commit validation passed"
+    exit 0
+  else
+    echo "⚠️ Pre-commit validation failed with npx (exit code: $exit_code)"
+    # Continue to next fallback method
+  fi
+fi
+
+# Method 3: NPM exec fallback
+if command -v npm >/dev/null 2>&1; then
+  echo "🔄 Fallback: Using npm exec lint-staged..."
+  npm exec lint-staged
+  exit_code=$?
+  
+  if [ $exit_code -eq 0 ]; then
+    echo "✅ Pre-commit validation passed"
+    exit 0
+  else
+    echo "⚠️ Pre-commit validation failed with npm exec (exit code: $exit_code)"
+    # Continue to final fallback method
+  fi
+fi
+
+# Method 4: Direct binary execution
+if [ -x "./node_modules/.bin/lint-staged" ]; then
+  echo "🔄 Fallback: Direct binary execution..."
+  ./node_modules/.bin/lint-staged
+  exit_code=$?
+  
+  if [ $exit_code -eq 0 ]; then
+    echo "✅ Pre-commit validation passed"
+    exit 0
+  else
+    echo "⚠️ Pre-commit validation failed with direct execution (exit code: $exit_code)"
+  fi
+fi
+
+# Final error handling with comprehensive diagnostic information
+echo ""
+echo "❌ Error: Unable to execute lint-staged successfully"
+echo ""
+echo "🔧 Debug information:"
+echo "   Current directory: $(pwd)"
+echo "   Package managers:"
+echo "     - pnpm: $(command -v pnpm 2>/dev/null || echo 'Not found')"
+echo "     - npm: $(command -v npm 2>/dev/null || echo 'Not found')"
+echo "     - npx: $(command -v npx 2>/dev/null || echo 'Not found')"
+echo "   PATH: $PATH"
+echo "   Node modules binary exists: $(test -x ./node_modules/.bin/lint-staged && echo 'Yes' || echo 'No')"
+echo "   lint-staged package installed: $(test -f ./node_modules/lint-staged/package.json && echo 'Yes' || echo 'No')"
+echo ""
+echo "🚀 To fix this issue:"
+echo "   1. Ensure dependencies are installed: pnpm install"
+echo "   2. Verify lint-staged is available: pnpm list lint-staged"
+echo "   3. Try manual execution: pnpm exec lint-staged"
+echo "   4. If issues persist, check your shell environment and PATH configuration"
+echo ""
+echo "💡 For emergency commits (use sparingly): git commit --no-verify"
+
+exit 1

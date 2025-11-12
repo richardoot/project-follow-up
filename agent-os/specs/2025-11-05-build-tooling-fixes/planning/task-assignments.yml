@@ -1,0 +1,12 @@
+task_assignments:
+  - task_group: 'Phase 1: Critical Hook Fixes'
+    assigned_subagent: 'api-engineer'
+
+  - task_group: 'Phase 2: Build Process Stabilization'
+    assigned_subagent: 'api-engineer'
+
+  - task_group: 'Phase 3: Application Runtime Validation'
+    assigned_subagent: 'api-engineer'
+
+  - task_group: 'Phase 4: Development Workflow Integration'
+    assigned_subagent: 'testing-engineer'

@@ -1,0 +1,15 @@
+{
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "assets": ["**/*.json", "**/*.md", "**/*.prisma"],
+    "watchAssets": true,
+    "tsConfigPath": "tsconfig.json",
+    "webpack": false,
+    "plugins": []
+  },
+  "generateOptions": {
+    "spec": false
+  }
+}
