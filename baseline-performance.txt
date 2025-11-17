@@ -1,0 +1,14 @@
+Rule                                    | Time (ms) | Relative
+:---------------------------------------|----------:|--------:
+prettier/prettier                       |   512.413 |    87.3%
+@typescript-eslint/no-unused-vars       |    35.483 |     6.0%
+comma-dangle                            |     5.957 |     1.0%
+no-var                                  |     4.147 |     0.7%
+semi                                    |     2.820 |     0.5%
+object-shorthand                        |     2.783 |     0.5%
+@typescript-eslint/no-loss-of-precision |     2.439 |     0.4%
+quotes                                  |     2.439 |     0.4%
+prefer-template                         |     1.986 |     0.3%
+no-trailing-spaces                      |     1.833 |     0.3%
+Rule | Time (ms) | Relative
+:----|----------:|--------:

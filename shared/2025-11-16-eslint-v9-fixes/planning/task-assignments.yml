@@ -1,0 +1,42 @@
+task_assignments:
+  - task_group: 'Phase 1: Configuration Analysis and Backup'
+    assigned_subagent: 'direct-implementation'
+    justification: 'Configuration analysis and backup tasks require cross-cutting knowledge of ESLint, TypeScript, and build tooling that does not match existing implementer profiles'
+
+  - task_group: 'Phase 2: ESLint Configuration Migration'
+    assigned_subagent: 'direct-implementation'
+    justification: 'ESLint flat config migration requires specialized knowledge of ESLint 9 architecture and workspace configuration'
+
+  - task_group: 'Phase 3: TypeScript Configuration Updates'
+    assigned_subagent: 'direct-implementation'  
+    justification: 'TypeScript configuration updates require cross-workspace build tooling knowledge not specific to any single implementer role'
+
+  - task_group: 'Phase 4: Jest Test Infrastructure Fixes'
+    assigned_subagent: 'testing-engineer'
+    justification: 'Test infrastructure fixes align with testing-engineer responsibilities for test configuration and ensuring test coverage'
+
+  - task_group: 'Phase 5: Integration and Validation'
+    assigned_subagent: 'direct-implementation'
+    justification: 'Integration validation requires cross-workspace knowledge spanning linting, testing, and CI/CD pipeline validation'
+
+  - task_group: 'Phase 6: Documentation and Cleanup'
+    assigned_subagent: 'direct-implementation'
+    justification: 'Documentation and cleanup tasks are infrastructure concerns that span multiple domains rather than specific implementer expertise'
+
+implementation_strategy: |
+  The ESLint 9 compatibility fixes require specialized knowledge of:
+  - ESLint configuration architecture and flat config migration
+  - Cross-workspace build tooling and linting setup
+  - TypeScript project references and module resolution
+  - Modern JavaScript/TypeScript development tooling
+  
+  Most phases will be handled through direct implementation since the existing implementer 
+  profiles (database, API, UI, testing) don't align well with the cross-cutting build 
+  tooling and configuration concerns. Only Phase 4 (Jest Test Infrastructure Fixes) maps 
+  clearly to the testing-engineer role.
+
+risk_mitigation: |
+  - All configuration changes will be backed up before implementation (Phase 1)
+  - Each phase will be thoroughly tested before proceeding to the next
+  - Direct implementation will be done incrementally with validation at each step
+  - Critical tasks include rollback procedures and immediate validation requirements

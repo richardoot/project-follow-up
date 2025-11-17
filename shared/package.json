@@ -8,7 +8,9 @@
 	"scripts": {
 		"dev": "echo 'Shared dev not yet configured'",
 		"build": "echo 'Shared build not yet configured'",
-		"test": "echo 'Shared tests not yet configured'"
+		"test": "echo 'Shared tests not yet configured'",
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix"
 	},
 	"dependencies": {
 		"typescript": "^5.9.3"

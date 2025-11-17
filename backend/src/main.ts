@@ -1,7 +1,8 @@
 import { NestFactory } from '@nestjs/core';
+import type {
+  NestFastifyApplication} from '@nestjs/platform-fastify';
 import {
-  FastifyAdapter,
-  NestFastifyApplication,
+  FastifyAdapter
 } from '@nestjs/platform-fastify';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
